@@ -768,7 +768,7 @@ dialog.viewer::backdrop{background:#000}
     <h3>Ціна та доставка</h3>
     <ul>
       <li>Мінімальна ціна речі становить <span class="minp"></span> грн. Безкоштовно віддати річ на сайті не можна.</li>
-      <li>За кожну успішну угоду (посилку отримано покупцем) сервіс утримує комісію: <span class="feetxt"></span>.</li>
+      <li>Комісія сервісу: <span class="feetxt"></span>. Продавець сплачує її карткою в момент вибору покупця. Якщо посилку не забрали (відмова чи повернення), комісію повертаємо.</li>
       <li>Продавець задає мінімальну ціну, покупці пропонують свою, не нижчу за мінімальну. Продавець сам обирає покупця й не зобов'язаний обирати найвищу пропозицію.</li>
       <li>Покупець вказує отримувача, телефон і відділення Нової пошти. Коли продавець обирає покупця, сайт створює ТТН, а продавець відносить посилку у відділення.</li>
       <li>Доставку оплачує отримувач у відділенні. Не відмовляйтесь від посилки без причини: витрати на повернення можуть бути стягнуті з покупця.</li>
@@ -888,6 +888,7 @@ dialog.viewer::backdrop{background:#000}
     <p id="ttnInfo" style="margin-top:0"></p>
     <div class="field"><label for="ttnWeight">Орієнтовна вага посилки, кг</label><input id="ttnWeight" type="number" min="0.1" max="30" step="0.1" value="1" required></div>
     <div class="muted small">Накладну буде створено в кабінеті Нової пошти. Після цього віднесіть посилку у відділення й назвіть номер ТТН. Не відправляйте річ, доки не домовились із покупцем про розрахунок.</div>
+    <div class="muted small" id="ttnFee" style="margin-top:8px"></div>
     <div class="err" id="ttnErr"></div>
     <div class="form-actions"><button type="button" class="btn btn-soft" id="cancelTtn">Скасувати</button><button class="btn btn-primary" id="sendTtn" type="submit">Обрати й створити ТТН</button></div>
   </form>
@@ -971,7 +972,7 @@ const firebaseConfig = {
   appId: "1:510985201682:web:55e8d8e4642c0a397710cb"
 };
 // ===== EMAILJS: листи продавцю (необов'язково, можна лишити порожнім) =====
-const MIN_PRICE = 20, COMM_FIXED = 10, COMM_PCT = 3, COMM_PCT_FROM = 1000; // мінімальна ціна, комісія: фіксована до 1000 грн, відсоток від 1000 грн
+const MIN_PRICE = 20, COMM_FIXED = 10, COMM_PCT = 1.3, COMM_PCT_FROM = 1000; // мінімальна ціна, комісія: фіксована до 1000 грн, відсоток від 1000 грн
 const DEFAULT_PRICING = {
   promos: [
     {kind: "highlight", name: "Підсвітка рамкою", active: true, tariffs: [{days: 7, price: 10}]},
@@ -1012,7 +1013,7 @@ function renderPromoRules() {
   e.innerHTML = "<h3>Просування та бренди</h3><ul><li>" + promoLine() + ". Якщо охочих у «ТОП-20» понад 20, а в «Речі дня» понад 10, речі в блоках змінюються по черзі.</li><li>Бренд (магазин, шоурум, вінтаж) може вести окрему сторінку. Речі бренду продаються без комісії за пакетом розміщення: " + planLine() + ".</li><li>Пакет задає кількість місць для активних речей. Коли річ передана, її місце можна зайняти новою. Після завершення строку пакет потрібно оновити, інакше речі бренду не показуються в каталозі.</li></ul>";
 }
 const commissionFor = p => p >= COMM_PCT_FROM ? Math.round(p * COMM_PCT / 100) : COMM_FIXED;
-const FEE_TEXT = COMM_FIXED + " грн для речей до " + COMM_PCT_FROM + " грн і " + COMM_PCT + "% від ціни для речей від " + COMM_PCT_FROM + " грн";
+const FEE_TEXT = COMM_FIXED + " грн для речей до " + COMM_PCT_FROM + " грн і " + String(COMM_PCT).replace(".", ",") + "% від ціни для речей від " + COMM_PCT_FROM + " грн";
 const ADMIN_CONTACT = ""; // наприклад "@ваш_нік" для скарг; можна лишити порожнім
 const MOD_LOOK = {a: "а", e: "е", o: "о", p: "р", c: "с", x: "х", y: "у", i: "і", k: "к", m: "м", t: "т", h: "н", b: "в"};
 const MOD_RULES = [
@@ -1154,9 +1155,9 @@ const DOCS = {
     <h3>2. Послуга та вартість</h3>
     <ul><li>Адміністрація надає Користувачеві технічну можливість розмістити на Сайті оголошення про передачу речі, отримувати пропозиції ціни від покупців і оформити відправлення Новою поштою.</li>
     <li>Розміщення оголошення безкоштовне.</li>
-    <li>За кожну успішну угоду (посилку отримано покупцем) Адміністрація утримує комісію: ${FEE_TEXT}. Продавець отримує ціну мінус комісія.</li>
+    <li>За кожну угоду Адміністрація стягує комісію: ${FEE_TEXT}. Продавець сплачує її карткою через monobank у момент вибору покупця.</li>
     <li>Мінімальна ціна речі становить ${MIN_PRICE} грн. Передати річ безкоштовно на Сайті неможливо.</li>
-    <li>Комісія утримується із коштів, що виплачуються продавцю, з моменту запуску онлайн-розрахунків. Дату запуску буде оголошено на Сайті. Адміністрація може змінити розмір комісії, нові умови діють для нових угод.</li></ul>
+    <li>Комісія сплачується продавцем одразу після вибору покупця. Якщо посилку не отримано покупцем (відмова, неотримання, повернення), комісію повертаємо на картку продавця. Адміністрація може змінити розмір комісії, нові умови діють для нових угод.</li></ul>
     <h3>3. Ціна та вибір покупця</h3>
     <ul><li>Продавець встановлює мінімальну ціну. Покупці пропонують свою ціну не нижче мінімальної.</li>
     <li>Продавець вільно обирає покупця: це може бути не найвища пропозиція, або жодна. Сайт не зобов'язує продавця передати річ.</li>
@@ -1226,7 +1227,7 @@ const DOCS = {
   pay: {title: "Доставка й розрахунки", html: () => `
     <p class="small muted">Редакція від 4 листопада 2026 р.</p>
     <h3>Вартість</h3>
-    <p>Розміщення оголошень безкоштовне. За кожну успішну угоду (посилку отримано покупцем) утримується комісія: ${FEE_TEXT}. Мінімальна ціна речі: ${MIN_PRICE} грн. Комісія утримується із виплати продавцю з моменту запуску онлайн-розрахунків. Речі брендів продаються без комісії за пакетом розміщення. Додаткові платні послуги (підсвітка, «Гараж», пакети брендів) оплачуються карткою через monobank.</p>
+    <p>Розміщення оголошень безкоштовне. За кожну угоду комісія: ${FEE_TEXT}. Її сплачує продавець карткою, коли обирає покупця; якщо посилку не забрали, комісію повертаємо. Мінімальна ціна речі: ${MIN_PRICE} грн. Речі брендів продаються без комісії за пакетом розміщення. Додаткові платні послуги (підсвітка, «Гараж», пакети брендів) оплачуються карткою через monobank.</p>
     <h3>Як відбувається доставка</h3>
     <ul><li>Покупець пропонує ціну й вказує отримувача, телефон та відділення Нової пошти.</li>
     <li>Продавець обирає покупця. Сайт створює ТТН і показує його обом сторонам.</li>
@@ -1386,10 +1387,20 @@ async function payFor(id) {
   catch (e) {showNotice("Не вдалося створити оплату: " + (e.message || e.code), true);}
 }
 function handleReturn() {
-  const sp = new URLSearchParams(location.search), p = sp.get("paid"), o = sp.get("order"), ao = sp.get("adorder");
-  if (!(p || o || ao) || !currentUser) return;
+  const sp = new URLSearchParams(location.search), p = sp.get("paid"), o = sp.get("order"), ao = sp.get("adorder"), cm = sp.get("comm");
+  if (!(p || o || ao || cm) || !currentUser) return;
   history.replaceState(null, "", location.pathname);
   showNotice("Перевіряємо оплату…");
+  if (cm) {
+    fns.httpsCallable("confirmCommission")({requestId: cm}).then(async r => {
+      tab = "sales"; view = "cabinet"; render();
+      if (!r.data.ok) {showNotice("Оплату комісії ще не підтверджено. Якщо ви заплатили, зачекайте хвилину й натисніть «Обрати» ще раз.", true); return;}
+      let w = 1; try {w = Number(sessionStorage.getItem("g22_ttn_w_" + cm)) || 1;} catch (_) {}
+      const t = await fns.httpsCallable("createTTN")({requestId: cm, weight: w});
+      showNotice("Комісію сплачено. ТТН створено: " + t.data.ttn + ". Віднесіть посилку у відділення й назвіть цей номер.");
+    }).catch(e => showNotice("Не вдалося завершити: " + (e.message || e.code), true));
+    return;
+  }
   if (ao) {
     fns.httpsCallable("confirmAdOrder")({orderId: ao}).then(r => {tab = "adorders"; view = "cabinet"; render(); showNotice(r.data.ok ? (r.data.auto ? "Оплату отримано! Реклама продовжена." : "Оплату отримано! Банери передано на перевірку.") : "Оплата ще не підтверджена. Якщо ви заплатили, зачекайте хвилину й оновіть сторінку.", !r.data.ok);})
       .catch(e => showNotice("Не вдалося перевірити оплату: " + (e.message || e.code), true));
@@ -2224,7 +2235,7 @@ function shrink(file) {
 function updateMinNote() {
   if (currentUser && formBrand) {$("minNote").innerHTML = "Ви публікуєте від бренду: комісія з продажу не утримується. Мінімальна ціна: <b>" + MIN_PRICE + " грн</b>."; return;}
   const v = Math.round(Number($("minPrice").value));
-  $("minNote").innerHTML = "За кожну успішну угоду (посилку отримано покупцем) сервіс утримує комісію: <b>" + FEE_TEXT + "</b>. Мінімальна ціна: <b>" + MIN_PRICE + " грн</b>, безкоштовно віддати річ не можна." + (v >= MIN_PRICE ? " Якщо покупець візьме за " + v + " грн, комісія " + commissionFor(v) + " грн, ви отримаєте <b>" + (v - commissionFor(v)) + " грн</b>." : "");
+  $("minNote").innerHTML = "Комісія сервісу: <b>" + FEE_TEXT + "</b>. Її сплачуєте ви карткою, коли обираєте покупця; якщо посилку не заберуть, повернемо. Мінімальна ціна: <b>" + MIN_PRICE + " грн</b>, безкоштовно віддати річ не можна." + (v >= MIN_PRICE ? " Якщо покупець візьме за " + v + " грн, ви отримаєте від нього <b>" + v + " грн</b>, а комісія сервісу " + commissionFor(v) + " грн сплачується окремо." : "");
 }
 function fillSub(val) {
   const subs = SUBCATS[$("itemCategory").value] || [];
@@ -2572,12 +2583,19 @@ function openTtn(s) {
   }
   pendingTtn = s;
   $("ttnInfo").innerHTML = "<b>" + esc(s.itemTitle) + "</b>: " + esc(money(s.price)) + "<br>Дані отримувача підставляються автоматично, ви їх не побачите: потрібен лише номер ТТН.<br>Ви відправите з: " + esc((sh.cityName || "") + ", " + (sh.whName || ""));
+  const itx = allItems.find(i => i.id === s.itemId), fee = itx && itx.brandId ? 0 : commissionFor(s.price), need = fee > 0 && s.commStatus !== "paid";
+  $("ttnFee").innerHTML = need ? "Комісія сервісу: <b>" + fee + " грн</b>. Далі відкриється оплата карткою (monobank). Якщо покупець не забере посилку, комісію повернемо." : (fee > 0 ? "Комісію " + fee + " грн уже сплачено." : "");
+  $("sendTtn").textContent = need ? "Сплатити " + fee + " грн і створити ТТН" : "Обрати й створити ТТН";
   $("ttnErr").textContent = ""; $("ttnDialog").showModal();
 }
 $("ttnForm").addEventListener("submit", async e => {
-  e.preventDefault(); const b = $("sendTtn"); b.disabled = true; b.textContent = "Створюємо ТТН…"; $("ttnErr").textContent = "";
+  e.preventDefault(); const b = $("sendTtn"); b.disabled = true; b.textContent = "Зачекайте…"; $("ttnErr").textContent = "";
+  const w = Number($("ttnWeight").value);
   try {
-    const r = await fns.httpsCallable("createTTN")({requestId: pendingTtn.id, weight: Number($("ttnWeight").value)});
+    const c = await fns.httpsCallable("startCommission")({requestId: pendingTtn.id});
+    if (c.data.pageUrl) {try {sessionStorage.setItem("g22_ttn_w_" + pendingTtn.id, String(w));} catch (_) {} location.href = c.data.pageUrl; return;}
+    b.textContent = "Створюємо ТТН…";
+    const r = await fns.httpsCallable("createTTN")({requestId: pendingTtn.id, weight: w});
     $("ttnDialog").close(); showNotice("ТТН створено: " + r.data.ttn + ". Віднесіть посилку у відділення й назвіть цей номер.");
   } catch (er) {$("ttnErr").textContent = er.message || er.code;}
   b.disabled = false; b.textContent = "Обрати й створити ТТН";
@@ -2668,7 +2686,7 @@ function renderCabinet() {
     sales.slice().sort((a, b) => (latest[b.itemId] - latest[a.itemId]) || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0) || (b.price - a.price)).forEach(s => {
       const it = allItems.find(i => i.id === s.itemId), bx = el("div", "cardbox");
       bx.appendChild(headRow(it, [el("b", "", s.itemTitle + ": " + money(s.price)), el("div", "muted small", "Дані отримувача приховано: вам потрібен лише номер ТТН")].concat(s.variant ? [el("div", "muted small", "Розмір / варіант: " + s.variant)] : [])));
-      bx.appendChild(el("div", "muted small", (it && it.brandId ? "Комісія 0 грн (пакет бренду). Ви отримаєте: " + money(s.price) : "Комісія сервісу " + commissionFor(s.price) + " грн. Ви отримаєте: " + money(Math.max(0, s.price - commissionFor(s.price))))));
+      bx.appendChild(el("div", "muted small", (it && it.brandId ? "Комісія 0 грн (пакет бренду). Ви отримаєте від покупця: " + money(s.price) : "Комісія сервісу " + commissionFor(s.price) + " грн (картка, при виборі покупця). Ви отримаєте від покупця: " + money(s.price))));
       if (s.status === "accepted") {bx.appendChild(el("div", "muted small", "✓ Ви обрали цього покупця. Віднесіть посилку у відділення й назвіть номер ТТН:"));
         if (s.ttn) {
           ttnBlock(s, bx);
