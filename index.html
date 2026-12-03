@@ -2700,7 +2700,7 @@ function renderCabinet() {
           bx.appendChild(cb);
         }}
       else if (s.status === "declined") {
-        bx.appendChild(el("div", "muted small", "Ви відхилили цей запит."));
+        bx.appendChild(el("div", "muted small", s.returned ? "Покупець не забрав посилку. Річ знову в каталозі, комісію повернуто." : "Ви відхилили цей запит."));
         const rb = el("button", "btn btn-soft btn-sm", "Прибрати зі списку"); rb.style.marginTop = "8px"; rb.onclick = () => db.collection("requests").doc(s.id).delete(); bx.appendChild(rb);
       }
       else if (it && it.status === "given") bx.appendChild(el("div", "muted small", "Річ уже віддано іншому"));
@@ -2788,7 +2788,7 @@ function renderCabinet() {
       bx.appendChild(headRow(it, [el("b", "", s.itemTitle + ": " + money(s.price)), el("div", "muted small", "Доставка: " + ((myRecv[s.id] || {}).cityName || "—") + ((myRecv[s.id] || {}).whName ? ", " + myRecv[s.id].whName : ""))]));
       let st = "Очікує вибору продавця";
       if (s.status === "accepted") st = "🎉 Вас обрано! Продавець" + (s.sellerName ? " (" + s.sellerName + ")" : "") + " відправляє річ Новою поштою. Доставку оплачуєте у відділенні.";
-      else if (s.status === "declined") st = "Продавець відхилив пропозицію. Можна запропонувати іншу ціну.";
+      else if (s.status === "declined") st = s.returned ? "Посилку не отримано, річ повернулась до продавця. Можна запропонувати знову." : "Продавець відхилив пропозицію. Можна запропонувати іншу ціну.";
       else if (it && it.status === "given") st = "Річ передали іншому";
       bx.appendChild(el("div", "muted small", st));
       if (s.status === "accepted" && s.ttn) ttnBlock(s, bx);
